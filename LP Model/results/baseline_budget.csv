@@ -1,0 +1,8 @@
+item,symbol,usd_per_yr,part,kind
+Technician payroll,n_tech W,1564500.0,C0,cash
+Overtime pay,sum w_o o_t,0.0,Z*,cash
+Materials and small parts,proxy for sum c_k N_k + c_m mu_minor,4532482.84,C0,cash
+Expected major component replacements,EC_MCR,2382660.0,C0,cash
+Lost revenue: inspection downtime,pi sum e_dn d_k y,60686.279976,Z*,lost revenue
+Lost revenue: minor-repair downtime,pi sum e_dn d_m r,48966.33678092309,Z*,lost revenue
+Lost revenue: backlog downtime,pi sum e_bk tau b,0.0,Z*,lost revenue

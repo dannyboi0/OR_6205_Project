@@ -1,0 +1,5 @@
+k,task,N_k,l_k,d_k,window,status,source
+safety_equipment,Safety-equipment check (service crane; rescue gear; PPE; ladders; fire extinguishers),300,9.5,3.8,all,placeholder,ENERTRAG inspection recommendations (task); l_k and d_k borrowed from Walgern et al. repair data (2.5 techs x 3.8 h)
+electrical_safety,Electrical and safety inspection,300,9.5,3.8,all,placeholder,ENERTRAG inspection recommendations (task); l_k and d_k placeholder as above
+periodic,Periodic inspection,300,9.5,3.8,all,placeholder,ENERTRAG inspection recommendations (task); l_k and d_k placeholder as above
+blade_lps,Blade inspection with lightning-protection test (rope access or drone),300,9.5,3.8,blade,placeholder,ENERTRAG inspection recommendations (task); weeks restricted to W_blade from Weather Inputs

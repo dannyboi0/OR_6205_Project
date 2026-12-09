@@ -1,0 +1,41 @@
+BASELINE - Rush Creek 300 x V110-2.0 MW, operating year 4, reference-year weather
+==============================================================================
+Solver HiGHS: Optimal   n_tech = 25   P = 600 MW
+mu_minor = 1015.4/yr (phi = 19.53/wk)   mu_MCR = 21.96/yr
+Workload 19,117 tech-h (inspections 11,400, minor repairs 7,717) vs accessible regular capacity 46,652 -> 41.0%
+
+  Technician payroll                              1,564,500   [C0, cash]
+  Overtime pay                                            0   [Z*, cash]
+  Materials and small parts                       4,532,483   [C0, cash]
+  Expected major component replacements           2,382,660   [C0, cash]
+  Lost revenue: inspection downtime                  60,686   [Z*, lost revenue]
+  Lost revenue: minor-repair downtime                48,966   [Z*, lost revenue]
+  Lost revenue: backlog downtime                          0   [Z*, lost revenue]
+  Z* (LP objective)                                 109,653
+  C0 (constant)                                   8,479,643
+  Total OpEx = Z* + C0                            8,589,295
+  Cash budget (excl. lost revenue)                8,479,643
+  EC_MCR high case                                5,648,895
+  Benchmark B (ATB $43/kW-yr)                    25,800,000
+  Benchmark: Rush Creek year-4 forecast          12,962,600   (production O&M, excl. MCRs)
+  Benchmark: Rush Creek MCR capital / yr          5,428,000
+
+Lost energy 3,655 MWh; overtime 0 h; backlog 0.00 turbine-weeks
+Weeks with inspections: [11, 18, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 36, 37, 38, 49]
+C4 binding in weeks: [11, 18, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 36, 37, 38]
+V(n) = 792 $/yr vs W = 62,580
+
+Verification
+  [PASS] C1 safety_equipment: sum_t y = N_k: 300.0000 vs 300
+  [PASS] C1 electrical_safety: sum_t y = N_k: 300.0000 vs 300
+  [PASS] C1 periodic: sum_t y = N_k: 300.0000 vs 300
+  [PASS] C1 blade_lps: sum_t y = N_k: 300.0000 vs 300
+  [PASS] C2 blade work outside W_blade = 0: 0.00e+00 turbine-tasks in weeks [1, 2, 4, 5, 6, 7, 8, 49, 51, 52]
+  [PASS] C3 backlog balance holds every week: max error 0.00e+00
+  [PASS] C3 repairs = expected failures: 1015.440 vs mu_minor 1015.440
+  [PASS] C4 by hand, busiest week 33: 948.0 <= 948.0 tech-h
+  [PASS] C5 overtime cap holds every week: max excess -3.80e+02 h
+  [PASS] Objective recomputed by hand = solver Z*: 109,652.62 vs 109,652.62
+  [PASS] Total hours = sum l_k N_k + l_m mu_minor: 19,117.3 vs 19,117.3
+  [PASS] Same Z* with PULP_CBC_CMD: 109,652.62 vs 109,652.62 (HiGHS)
+All checks passed.

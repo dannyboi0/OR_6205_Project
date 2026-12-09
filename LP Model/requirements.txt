@@ -1,0 +1,5 @@
+# PuLP 4.x replaced the classic modelling API (LpVariable(name, lowBound=...), LpStatus) and no
+# longer bundles CBC, so stay on 3.x. highspy provides the HiGHS solver; CBC is the fallback.
+pulp>=2.7,<4
+highspy>=1.7
+pandas>=2.0

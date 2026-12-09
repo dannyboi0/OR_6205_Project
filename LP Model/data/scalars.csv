@@ -1,0 +1,28 @@
+symbol,value,units,status,meaning,source
+n_turbines,300,turbines,sourced,turbines in the farm (RC1 200 + RC2 100),Leidos independent evaluator report for Rush Creek (research doc)
+P_rated_MW,2.0,MW,sourced,rated power per turbine (Vestas V110-2.0 MW),Vestas General Specification 0051-0155
+pi,30,$/MWh,assumption,value of lost energy (PPA-equivalent price),Mid-range of U.S. wind PPA prices 20-40 $/MWh (LBNL Land-Based Wind Market Report 2024); Rush Creek is utility-owned and has no PPA
+n_tech,25,technicians,sourced,in-house technicians in the baseline,Rush Creek staffing plan: about 25 Vestas technicians during the 3-year service agreement (Zawacki testimony; Leidos report)
+n_min,2,technicians,assumption,smallest crew allowed (two-person climbing rule),Task brief; source to be added
+H_eff,40,tech-h per tech-week,placeholder,hours per technician each week available for this work,Task brief placeholder: assumes no lost time (PTO; training; travel)
+o_max,20,h per tech-week,placeholder,maximum weekly overtime per technician,Part 1 report; to confirm against a fatigue or safety guideline
+W,62580,$/yr,sourced,annual wage per technician,BLS Occupational Outlook Handbook; national median May 2024 (not fully loaded)
+w_o,45.14,$/h,derived,overtime wage = 1.5 x 30.09 $/h,BLS median hourly wage x 1.5
+tau,168,h per turbine-week,derived,downtime charged per failed turbine carried in the backlog for one week,Hours in a week
+lam_total,1.729,failures/(MW*yr),sourced,all onshore failures per MW-year,Walgern et al. 2026 (Wind Energ. Sci. 11)
+lam_MCR,0.0366,MCR/(MW*yr),sourced,major component replacements per MW-year,Walgern et al. 2026 (offshore data)
+lam_crane,0.0117,MCR/(MW*yr),sourced,crane-supported MCRs per MW-year,Walgern et al. 2026 (offshore data)
+onoff_ratio,1.589,ratio,derived,onshore/offshore failure ratio for the MCR high case (1.729/1.088),Walgern et al. 2026
+l_m,7.6,tech-h per repair,sourced,technician-hours per minor repair (2.8 techs x 2.7 h),Walgern et al. 2026
+d_m,2.7,h per repair,placeholder,turbine downtime per minor repair (repair time only; response time not yet set),Walgern et al. 2026 lower bound
+c_crane,233000,$/event,sourced,contractor cost per crane-supported MCR (gearbox exchange; nominal 2013 $),Lesmerises and Crowley 2013
+c_crane_high,400000,$/event,sourced,crane-supported MCR high case (nominal 2011 $),Bechhoefer 2011 (NRG Systems)
+c_uptower,50000,$/event,sourced,contractor cost per up-tower MCR (nominal 2011 $),Bechhoefer 2011 (NRG Systems)
+materials_life,113312071,$ over project life,sourced,Rush Creek Materials category: oils; grease; filters; small spare parts (proxy for c_k N_k + c_m mu_minor),Zawacki direct testimony (25-year nominal forecast)
+project_life_yr,25,yr,sourced,project life used for the Materials forecast,Zawacki direct testimony
+B_ATB,43,$/(kW*yr),sourced,budget benchmark: ATB all-in land-based wind OpEx,NREL/NLR Annual Technology Baseline 2025
+rc1_MW,400,MW,sourced,RC1 capacity (200 turbines),Leidos report
+rc2_MW,200,MW,sourced,RC2 capacity (100 turbines),Leidos report
+rc1_y4,21518,$/MW (real 2018),sourced,RC1 year-4 (2022) production O&M forecast; excludes MCRs (capital),Leidos report pro forma
+rc2_y4,21777,$/MW (real 2018),sourced,RC2 year-4 (2022) production O&M forecast; excludes MCRs (capital),Leidos report pro forma
+mcr_capital_life,135700000,$ over project life,sourced,Rush Creek capital budget for major component replacements,Zawacki direct testimony
