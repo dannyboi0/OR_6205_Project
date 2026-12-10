@@ -2,28 +2,34 @@ BASELINE - Rush Creek 300 x V110-2.0 MW, operating year 4, reference-year weathe
 ==============================================================================
 Solver HiGHS: Optimal   n_tech = 25   P = 600 MW
 mu_minor = 1015.4/yr (phi = 19.53/wk)   mu_MCR = 21.96/yr
-Workload 19,117 tech-h (inspections 11,400, minor repairs 7,717) vs accessible regular capacity 46,652 -> 41.0%
+Visit floor t_floor = 0.70 h (stop, lock out, climb, descend, restart)
+Minor repair: 3 techs x 2.70 h = 8.10 tech-h, downtime 2.70 h
+Task safety_equipment: 3 techs x 3.80 h = 11.40 tech-h, downtime 3.80 h
+Task electrical_safety: 3 techs x 3.80 h = 11.40 tech-h, downtime 3.80 h
+Task periodic: 3 techs x 3.80 h = 11.40 tech-h, downtime 3.80 h
+Task blade_lps: 3 techs x 3.80 h = 11.40 tech-h, downtime 3.80 h
+Workload 21,905 tech-h (inspections 13,680, minor repairs 8,225) vs accessible regular capacity 46,652 -> 47.0%
 
   Technician payroll                              1,564,500   [C0, cash]
   Overtime pay                                            0   [Z*, cash]
   Materials and small parts                       4,532,483   [C0, cash]
   Expected major component replacements           2,382,660   [C0, cash]
-  Lost revenue: inspection downtime                  60,686   [Z*, lost revenue]
+  Lost revenue: inspection downtime                  63,683   [Z*, lost revenue]
   Lost revenue: minor-repair downtime                48,966   [Z*, lost revenue]
   Lost revenue: backlog downtime                          0   [Z*, lost revenue]
-  Z* (LP objective)                                 109,653
+  Z* (LP objective)                                 112,650
   C0 (constant)                                   8,479,643
-  Total OpEx = Z* + C0                            8,589,295
+  Total OpEx = Z* + C0                            8,592,293
   Cash budget (excl. lost revenue)                8,479,643
   EC_MCR high case                                5,648,895
   Benchmark B (ATB $43/kW-yr)                    25,800,000
   Benchmark: Rush Creek year-4 forecast          12,962,600   (production O&M, excl. MCRs)
   Benchmark: Rush Creek MCR capital / yr          5,428,000
 
-Lost energy 3,655 MWh; overtime 0 h; backlog 0.00 turbine-weeks
-Weeks with inspections: [11, 18, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 36, 37, 38, 49]
-C4 binding in weeks: [11, 18, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 36, 37, 38]
-V(n) = 792 $/yr vs W = 62,580
+Lost energy 3,755 MWh; overtime 0 h; backlog 0.00 turbine-weeks
+Weeks with inspections: [11, 18, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 36, 37, 38, 39, 43, 45, 49]
+C4 binding in weeks: [11, 18, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 36, 37, 38, 39, 43, 49]
+V(n) = 694 $/yr vs W = 62,580
 
 Verification
   [PASS] C1 safety_equipment: sum_t y = N_k: 300.0000 vs 300
@@ -33,9 +39,12 @@ Verification
   [PASS] C2 blade work outside W_blade = 0: 0.00e+00 turbine-tasks in weeks [1, 2, 4, 5, 6, 7, 8, 49, 51, 52]
   [PASS] C3 backlog balance holds every week: max error 0.00e+00
   [PASS] C3 repairs = expected failures: 1015.440 vs mu_minor 1015.440
-  [PASS] C4 by hand, busiest week 33: 948.0 <= 948.0 tech-h
+  [PASS] C4 by hand, busiest week 39: 974.1 <= 974.1 tech-h
   [PASS] C5 overtime cap holds every week: max excess -3.80e+02 h
-  [PASS] Objective recomputed by hand = solver Z*: 109,652.62 vs 109,652.62
-  [PASS] Total hours = sum l_k N_k + l_m mu_minor: 19,117.3 vs 19,117.3
-  [PASS] Same Z* with PULP_CBC_CMD: 109,652.62 vs 109,652.62 (HiGHS)
+  [PASS] Objective recomputed by hand = solver Z*: 112,649.82 vs 112,649.82
+  [PASS] Total hours = sum l_k N_k + l_m mu_minor: 21,905.1 vs 21,905.1
+  [PASS] Crews are whole numbers >= n_min: minor repair 3, tasks [3, 3, 3, 3], n_min 2
+  [PASS] Every visit's downtime >= t_floor: shortest 2.70 h vs t_floor 0.70 h
+  [PASS] Labour = crew x time at turbine: l_m 8.10, l_k [11.4, 11.4, 11.4, 11.4] tech-h
+  [PASS] Same Z* with PULP_CBC_CMD: 112,649.82 vs 112,649.82 (HiGHS)
 All checks passed.

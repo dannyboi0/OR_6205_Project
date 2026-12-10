@@ -3,7 +3,7 @@ n_turbines,300,turbines,sourced,turbines in the farm (RC1 200 + RC2 100),Leidos 
 P_rated_MW,2.0,MW,sourced,rated power per turbine (Vestas V110-2.0 MW),Vestas General Specification 0051-0155
 pi,30,$/MWh,assumption,value of lost energy (PPA-equivalent price),Mid-range of U.S. wind PPA prices 20-40 $/MWh (LBNL Land-Based Wind Market Report 2024); Rush Creek is utility-owned and has no PPA
 n_tech,25,technicians,sourced,in-house technicians in the baseline,Rush Creek staffing plan: about 25 Vestas technicians during the 3-year service agreement (Zawacki testimony; Leidos report)
-n_min,2,technicians,assumption,smallest crew allowed (two-person climbing rule),Task brief; source to be added
+n_min,2,technicians,sourced,smallest crew allowed on a turbine (two-person climbing rule); every crew_m and crew_k must be a whole number >= n_min,GWO Advanced Rescue Training standard: work in teams of at least two competent persons; NATE: at least two competent climber/rescuers per climbing team (Wind Systems); Texas Tech OP 60.14: two trained people on site when a turbine is ascended
 H_eff,40,tech-h per tech-week,placeholder,hours per technician each week available for this work,Task brief placeholder: assumes no lost time (PTO; training; travel)
 o_max,20,h per tech-week,placeholder,maximum weekly overtime per technician,Part 1 report; to confirm against a fatigue or safety guideline
 W,62580,$/yr,sourced,annual wage per technician,BLS Occupational Outlook Handbook; national median May 2024 (not fully loaded)
@@ -13,8 +13,13 @@ lam_total,1.729,failures/(MW*yr),sourced,all onshore failures per MW-year,Walger
 lam_MCR,0.0366,MCR/(MW*yr),sourced,major component replacements per MW-year,Walgern et al. 2026 (offshore data)
 lam_crane,0.0117,MCR/(MW*yr),sourced,crane-supported MCRs per MW-year,Walgern et al. 2026 (offshore data)
 onoff_ratio,1.589,ratio,derived,onshore/offshore failure ratio for the MCR high case (1.729/1.088),Walgern et al. 2026
-l_m,7.6,tech-h per repair,sourced,technician-hours per minor repair (2.8 techs x 2.7 h),Walgern et al. 2026
-d_m,2.7,h per repair,placeholder,turbine downtime per minor repair (repair time only; response time not yet set),Walgern et al. 2026 lower bound
+crew_m,3,technicians per repair,assumption,technicians sent to each minor repair; whole number of at least n_min (l_m = crew_m x max(t_m; t_floor) is computed in om_lp.crews_and_times),Walgern 2025 thesis Table 17: mean 2.8 technicians per spare-part failure visit (offshore; subsystem means 1.9-3.5) rounded up to a whole crew
+t_m,2.7,h per repair,sourced,time the crew spends at the turbine per minor repair (arrival to departure; excludes travel and waiting); d_m = max(t_m; t_floor),Walgern 2025 thesis Table 17 / Walgern et al. 2026 Sect. 4.4.3: mean repair time per spare-part failure visit (offshore)
+t_stop,0.033,h per visit,assumption,time floor part 1: stop the turbine (feather blades to stop; park) - 2 min,Vestas 2 MW general specification 0051-0155 Sect. 6.3.1 (aerodynamic braking by feathering; disc brake for parking); no OEM time given: 90 deg at 4-10 deg/s is 10-25 s plus slow-down
+t_loto,0.25,h per visit,assumption,time floor part 2: lockout/tagout; rotor lock; yaw lock before climbing - 15 min,OSHA 29 CFR 1910.147 and 1910.269(d) require LOTO; Vestas spec Sect. 3.5 (rotor lock); no published duration found (estimate 10-20 min)
+t_climb,0.15,h per visit,derived,time floor part 3: climb 80 m by ladder with fall arrest (V110 service lift is optional) - 9 min,Portsmouth ergonomics study (Table 4): 120 m climbed in 11:19 (experienced) / 13:48 (all) incl. self-paced rests; scaled to 80 m; DNV GL V110 type certificate lists the service lift as optional
+t_descend,0.10,h per visit,assumption,time floor part 4: descend the tower - 6 min,No source found; taken as about two-thirds of the climb
+t_restart,0.167,h per visit,assumption,time floor part 5: remove locks; reset and restart; reach power - 10 min,Vestas spec Table 5-8 (ramp 0.1 pu/s so 10 s to rated) plus warm-up allowance after cold periods and the 10-min average cut-in check; no published restart duration found (estimate 2-10 min)
 c_crane,233000,$/event,sourced,contractor cost per crane-supported MCR (gearbox exchange; nominal 2013 $),Lesmerises and Crowley 2013
 c_crane_high,400000,$/event,sourced,crane-supported MCR high case (nominal 2011 $),Bechhoefer 2011 (NRG Systems)
 c_uptower,50000,$/event,sourced,contractor cost per up-tower MCR (nominal 2011 $),Bechhoefer 2011 (NRG Systems)

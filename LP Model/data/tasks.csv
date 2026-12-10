@@ -1,5 +1,5 @@
-k,task,N_k,l_k,d_k,window,status,source
-safety_equipment,Safety-equipment check (service crane; rescue gear; PPE; ladders; fire extinguishers),300,9.5,3.8,all,placeholder,ENERTRAG inspection recommendations (task); l_k and d_k borrowed from Walgern et al. repair data (2.5 techs x 3.8 h)
-electrical_safety,Electrical and safety inspection,300,9.5,3.8,all,placeholder,ENERTRAG inspection recommendations (task); l_k and d_k placeholder as above
-periodic,Periodic inspection,300,9.5,3.8,all,placeholder,ENERTRAG inspection recommendations (task); l_k and d_k placeholder as above
-blade_lps,Blade inspection with lightning-protection test (rope access or drone),300,9.5,3.8,blade,placeholder,ENERTRAG inspection recommendations (task); weeks restricted to W_blade from Weather Inputs
+k,task,N_k,crew_k,t_k,window,status,source
+safety_equipment,Safety-equipment check (service crane; rescue gear; PPE; ladders; fire extinguishers),300,3,3.8,all,placeholder,ENERTRAG inspection recommendations (task); t_k = 3.8 h mean technician presence per preventive-maintenance visit and crew_k = 2.5 techs rounded up to 3 (Walgern 2025 thesis Sect. 7.4.4; offshore); l_k = crew_k x t_k and d_k = t_k are computed in om_lp.crews_and_times
+electrical_safety,Electrical and safety inspection,300,3,3.8,all,placeholder,ENERTRAG inspection recommendations (task); crew_k and t_k as above
+periodic,Periodic inspection,300,3,3.8,all,placeholder,ENERTRAG inspection recommendations (task); crew_k and t_k as above
+blade_lps,Blade inspection with lightning-protection test (rope access or drone),300,3,3.8,blade,placeholder,ENERTRAG inspection recommendations (task); weeks restricted to W_blade from Weather Inputs; crew_k and t_k as above

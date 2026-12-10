@@ -52,7 +52,16 @@ def checks(inp: dict, res: dict) -> list[tuple[str, bool, str]]:
     # 7. Hours bookkeeping: total work = sum_k l_k N_k + l_m mu_minor
     wh = (tk["l_k"] * tk["N_k"]).sum() + s["l_m"] * d["mu_minor"]
     out.append(("Total hours = sum l_k N_k + l_m mu_minor", abs(bu["work_hours"] - wh) < 1e-4, f"{bu['work_hours']:,.1f} vs {wh:,.1f}"))
-    # 8. Second solver gives the same optimum
+    # 8. Whole-number crews of at least n_min, and no visit shorter than the stop-climb-restart floor
+    crews = [s["crew_m"]] + list(tk["crew_k"])
+    out.append(("Crews are whole numbers >= n_min", all(c == int(c) and c >= s["n_min"] for c in crews),
+                f"minor repair {s['crew_m']:.0f}, tasks {[int(c) for c in tk['crew_k']]}, n_min {s['n_min']:.0f}"))
+    durs = [s["d_m"]] + list(tk["d_k"])
+    out.append(("Every visit's downtime >= t_floor", min(durs) >= s["t_floor"] - 1e-12,
+                f"shortest {min(durs):.2f} h vs t_floor {s['t_floor']:.2f} h"))
+    lab = abs(s["l_m"] - s["crew_m"] * s["d_m"]) + (tk["l_k"] - tk["crew_k"] * tk["d_k"]).abs().sum()
+    out.append(("Labour = crew x time at turbine", lab < 1e-9, f"l_m {s['l_m']:.2f}, l_k {list(tk['l_k'].round(2))} tech-h"))
+    # 9. Second solver gives the same optimum
     alt = om_lp.solve(inp, solver="PULP_CBC_CMD")
     same = alt["status"] == "Optimal" and abs(alt["budget"]["Z_star"] - bu["Z_star"]) < 1e-3 * max(1, bu["Z_star"])
     out.append((f"Same Z* with {alt['solver']}", same,
@@ -79,7 +88,12 @@ def main() -> None:
     ]
     pd.DataFrame(lines, columns=["item", "symbol", "usd_per_yr", "part", "kind"]).to_csv(OUT / "baseline_budget.csv", index=False)
 
-    summary = {"status": res["status"], "solver": res["solver"], "inputs_derived": d,
+    tk = inp["tasks"]
+    per_visit = {"t_floor_h": s["t_floor"],
+                 "minor_repair": {"crew": s["crew_m"], "t_onsite_h": s["t_m_eff"], "tech_h": s["l_m"], "downtime_h": s["d_m"]},
+                 **{k: {"crew": float(tk.loc[k, "crew_k"]), "t_onsite_h": float(tk.loc[k, "t_k_eff"]),
+                        "tech_h": float(tk.loc[k, "l_k"]), "downtime_h": float(tk.loc[k, "d_k"])} for k in tk.index}}
+    summary = {"status": res["status"], "solver": res["solver"], "inputs_derived": d, "per_visit": per_visit,
                "budget": bu, "blade_weeks": inp["W_k"]["blade_lps"],
                "weeks_with_inspections": [int(t) for t in inp["T"] if sc.loc[t, "inspections"] > 1e-6]}
     (OUT / "baseline_summary.json").write_text(json.dumps(summary, indent=2))
@@ -93,6 +107,12 @@ def main() -> None:
         p("=" * 78)
         p(f"Solver {res['solver']}: {res['status']}   n_tech = {bu['n_tech']:.0f}   P = {d['P_MW']:.0f} MW")
         p(f"mu_minor = {d['mu_minor']:.1f}/yr (phi = {d['phi']:.2f}/wk)   mu_MCR = {d['mu_MCR']:.2f}/yr")
+        tk = inp["tasks"]
+        p(f"Visit floor t_floor = {s['t_floor']:.2f} h (stop, lock out, climb, descend, restart)")
+        p(f"Minor repair: {s['crew_m']:.0f} techs x {s['t_m_eff']:.2f} h = {s['l_m']:.2f} tech-h, downtime {s['d_m']:.2f} h")
+        for k in tk.index:
+            p(f"Task {k}: {tk.loc[k, 'crew_k']:.0f} techs x {tk.loc[k, 't_k_eff']:.2f} h = {tk.loc[k, 'l_k']:.2f} tech-h,"
+              f" downtime {tk.loc[k, 'd_k']:.2f} h")
         p(f"Workload {bu['work_hours']:,.0f} tech-h (inspections {bu['insp_hours']:,.0f}, minor repairs {bu['repair_hours']:,.0f})"
           f" vs accessible regular capacity {bu['regular_capacity_hours']:,.0f} -> {bu['work_hours'] / bu['regular_capacity_hours']:.1%}")
         p()

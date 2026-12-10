@@ -28,6 +28,7 @@ This folder turns the WIND Toolkit records in `../WRDB Data` (2007–2014, hourl
 | `qa_report.txt` | Checks and validation numbers from the last run. |
 | `weekly_profiles.png` | Chart of e_t, a_t and b_t with ±1 SD bands, ready for slides. |
 | `prepare_weather_inputs.py`, `digitize_power_curve.py`, `plot_weekly_profiles.py` | The scripts. |
+| `storm_evt.py` → `storm_evt.json`, `storm_events.csv` | Storm extremes for the LP storm sensitivity: farm-mean hourly hub wind, peaks over the 98th percentile (15.5 m/s) declustered with 48 h runs (180 storms, 22.5/yr). Generalized Pareto fit ξ = −0.14, σ = 2.59 m/s, return levels with a by-year bootstrap, seasonal storm rate per week, and the Klawa–Ulbrich damage index (v/u − 1)³ per storm. Used by `../LP Model/run_storm_sensitivity.py`. |
 
 ## How to use it in the LP
 
@@ -115,6 +116,7 @@ Compared with the Part 1 placeholders (a_t = 0.85, e_t = 1.55 for a 3.3 MW turbi
 python digitize_power_curve.py      # writes power_curve_V110-2.0MW.csv, prints the AEP check
 python prepare_weather_inputs.py    # ~10 s; writes all CSV/JSON and qa_report.txt
 python plot_weekly_profiles.py      # writes weekly_profiles.png
+python storm_evt.py                 # ~15 s; storm POT/GPD model -> storm_evt.json, storm_events.csv (needs SciPy)
 ```
 Needs pandas, numpy and matplotlib (the Python 3.13 install at `AppData/Local/Programs/Python/Python313` has them). Every threshold is in the `CFG` dictionary at the top of `prepare_weather_inputs.py`, and the JSON `meta.config` records the values used.
 

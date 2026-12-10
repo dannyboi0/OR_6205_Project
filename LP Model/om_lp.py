@@ -7,6 +7,9 @@ Weather Inputs/README.md:
     e_dn[t]  (e_access_net) for on-site downtime of inspections (d_k) and minor repairs (d_m)
     e_bk[t]  (e_full_net)   for backlog downtime (tau = 168 h per failed turbine-week)
 
+Labour and downtime per intervention are built from a whole-number crew and a minimum time per
+visit (crews_and_times): l = crew * max(t, t_floor), d = max(t, t_floor).
+
 All numbers come from data/scalars.csv, data/tasks.csv and the weekly weather file.
 Nothing numeric is set in this module except the week count.
 """
@@ -64,6 +67,33 @@ def weekly_for_year(year: int, blade_threshold: float = 0.5) -> pd.DataFrame:
     return wk
 
 
+VISIT_OVERHEAD = ["t_stop", "t_loto", "t_climb", "t_descend", "t_restart"]   # scalars.csv, h per visit
+
+
+def crews_and_times(s: dict[str, float], tk: pd.DataFrame) -> tuple[dict[str, float], pd.DataFrame]:
+    """Labour (l) and downtime (d) of each intervention from a whole-number crew and a time floor.
+
+    A visit keeps the turbine stopped for t_eff = max(t, t_floor) hours, where t is the time the crew
+    spends at the turbine (arrival to departure) and t_floor is the time to stop, lock out, climb,
+    descend and restart, which every visit needs however small the job. The crew of c technicians is
+    there the whole time, so the visit costs l = c * t_eff technician-hours and d = t_eff turbine-hours.
+    c must be a whole number and at least n_min (the two-person climbing rule).
+    """
+    s, tk = dict(s), tk.copy()
+    s["t_floor"] = sum(s[x] for x in VISIT_OVERHEAD)
+    crews = {"minor repair": s["crew_m"], **{f"task {k}": c for k, c in tk["crew_k"].items()}}
+    for name, c in crews.items():
+        if c != int(c) or c < s["n_min"]:
+            raise ValueError(f"crew for {name} is {c}: it must be a whole number of at least n_min = {s['n_min']:.0f}")
+    s["t_m_eff"] = max(s["t_m"], s["t_floor"])
+    s["l_m"] = s["crew_m"] * s["t_m_eff"]
+    s["d_m"] = s["t_m_eff"]
+    tk["t_k_eff"] = tk["t_k"].clip(lower=s["t_floor"])
+    tk["l_k"] = tk["crew_k"] * tk["t_k_eff"]
+    tk["d_k"] = tk["t_k_eff"]
+    return s, tk
+
+
 def derived(s: dict[str, float]) -> dict[str, float]:
     """Quantities computed from the scalars (Part 1 report, rescaled)."""
     P = s["n_turbines"] * s["P_rated_MW"]                      # MW
@@ -89,19 +119,29 @@ def derived(s: dict[str, float]) -> dict[str, float]:
 
 
 def load_inputs(weather_file: Path = WEATHER_FILE, weekly: pd.DataFrame | None = None,
-                scalars: dict | None = None, tasks: pd.DataFrame | None = None) -> dict:
+                scalars: dict | None = None, tasks: pd.DataFrame | None = None,
+                phi_t: dict | None = None, boundary: str = "zero") -> dict:
+    """phi_t: minor failures arriving in each week {t: count}; None = the constant mu_minor/52.
+    boundary: "zero" (b_0 = 0 and C3_end b_52 = 0, the Part 1 model) or "cyclic" (b_0 = b_52: a
+    steady-state year whose year-end backlog wraps into week 1; used with bursty arrivals so a storm
+    in week 52 is not forced to be cleared inside week 52)."""
     s = load_scalars() if scalars is None else dict(scalars)
     tk = load_tasks() if tasks is None else tasks.copy()
     wk = load_weekly(weather_file) if weekly is None else weekly.copy()
+    s, tk = crews_and_times(s, tk)
     T = list(range(1, N_WEEKS + 1))
     blade_weeks = [t for t in T if int(wk.loc[t, BLADE_COL]) == 1]
     windows = {k: (T if tk.loc[k, "window"] == "all" else blade_weeks) for k in tk.index}
+    d = derived(s)
+    assert boundary in ("zero", "cyclic")
     return {
-        "s": s, "d": derived(s), "tasks": tk, "weekly": wk, "T": T,
+        "s": s, "d": d, "tasks": tk, "weekly": wk, "T": T,
         "a": wk[ACCESS_COL].to_dict(),
         "e_dn": wk[E_DOWNTIME_COL].to_dict(),
         "e_bk": wk[E_BACKLOG_COL].to_dict(),
         "W_k": windows,
+        "phi_t": {t: d["phi"] for t in T} if phi_t is None else {t: float(phi_t[t]) for t in T},
+        "boundary": boundary,
     }
 
 
@@ -113,7 +153,8 @@ def build_model(inp: dict, n_tech: float | None = None) -> tuple[pulp.LpProblem,
     a, e_dn, e_bk = inp["a"], inp["e_dn"], inp["e_bk"]
     n = s["n_tech"] if n_tech is None else n_tech
     K = list(tk.index)
-    phi = d["phi"]
+    phi = inp.get("phi_t") or {t: d["phi"] for t in T}
+    cyclic = inp.get("boundary", "zero") == "cyclic"
 
     m = pulp.LpProblem("RushCreek_OM_year4", pulp.LpMinimize)
     y = {(k, t): pulp.LpVariable(f"y_{k}_{t}", lowBound=0) for k in K for t in T}  # turbine-tasks
@@ -137,11 +178,12 @@ def build_model(inp: dict, n_tech: float | None = None) -> tuple[pulp.LpProblem,
         for t in T:
             if t not in inp["W_k"][k]:
                 m += y[k, t] == 0, f"C2_{k}_{t}"
-    # C3: backlog balance, b_0 = 0 and b_52 = 0
+    # C3: backlog balance, b_0 = 0 and b_52 = 0 (or b_0 = b_52 when cyclic)
     for t in T:
-        prev = b[t - 1] if t > 1 else 0
-        m += b[t] - prev + r[t] == phi, f"C3_{t}"
-    m += b[T[-1]] == 0, "C3_end"
+        prev = b[t - 1] if t > 1 else (b[T[-1]] if cyclic else 0)
+        m += b[t] - prev + r[t] == phi[t], f"C3_{t}"
+    if not cyclic:
+        m += b[T[-1]] == 0, "C3_end"
     # C4: inspection + repair hours <= accessible regular hours + overtime
     for t in T:
         m += (pulp.lpSum(tk.loc[k, "l_k"] * y[k, t] for k in K) + s["l_m"] * r[t] - o[t]

@@ -15,30 +15,63 @@
     "B": 25800000.0,
     "RC_year4_benchmark": 12962600.0
   },
+  "per_visit": {
+    "t_floor_h": 0.7,
+    "minor_repair": {
+      "crew": 3.0,
+      "t_onsite_h": 2.7,
+      "tech_h": 8.100000000000001,
+      "downtime_h": 2.7
+    },
+    "safety_equipment": {
+      "crew": 3.0,
+      "t_onsite_h": 3.8,
+      "tech_h": 11.399999999999999,
+      "downtime_h": 3.8
+    },
+    "electrical_safety": {
+      "crew": 3.0,
+      "t_onsite_h": 3.8,
+      "tech_h": 11.399999999999999,
+      "downtime_h": 3.8
+    },
+    "periodic": {
+      "crew": 3.0,
+      "t_onsite_h": 3.8,
+      "tech_h": 11.399999999999999,
+      "downtime_h": 3.8
+    },
+    "blade_lps": {
+      "crew": 3.0,
+      "t_onsite_h": 3.8,
+      "tech_h": 11.399999999999999,
+      "downtime_h": 3.8
+    }
+  },
   "budget": {
     "n_tech": 25.0,
-    "Z_star": 109652.61675692305,
+    "Z_star": 112649.8182886154,
     "overtime_hours": 0.0,
     "overtime_cost": 0.0,
-    "insp_downtime_cost": 60686.279976,
+    "insp_downtime_cost": 63683.4815076923,
     "repair_downtime_cost": 48966.33678092309,
     "backlog_downtime_cost": 0.0,
-    "lost_energy_MWh": 3655.0872252307686,
+    "lost_energy_MWh": 3754.9939429538463,
     "payroll": 1564500.0,
     "materials": 4532482.84,
     "EC_MCR": 2382660.0,
     "EC_MCR_high": 5648895.0,
     "C0": 8479642.84,
-    "OpEx": 8589295.456756923,
+    "OpEx": 8592292.658288615,
     "cash_budget": 8479642.84,
     "B": 25800000.0,
     "RC_year4_benchmark": 12962600.0,
-    "work_hours": 19117.343999999997,
-    "insp_hours": 11400.000000000002,
-    "repair_hours": 7717.343999999998,
+    "work_hours": 21905.064000000002,
+    "insp_hours": 13679.999999999996,
+    "repair_hours": 8225.064000000002,
     "regular_capacity_hours": 46652.5,
     "backlog_turbine_weeks": 0.0,
-    "V_n": 792.1544208000001,
+    "V_n": 693.7258080000001,
     "binding_C4_weeks": [
       11,
       18,
@@ -54,7 +87,10 @@
       34,
       36,
       37,
-      38
+      38,
+      39,
+      43,
+      49
     ],
     "binding_C5_weeks": []
   },
@@ -118,6 +154,9 @@
     36,
     37,
     38,
+    39,
+    43,
+    45,
     49
   ]
 }
